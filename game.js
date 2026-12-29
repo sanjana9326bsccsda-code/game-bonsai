@@ -276,6 +276,41 @@
     };
   }
 
+  function resolveBellowsCollision(bel) {
+    const pad = bel.r;
+    bel.x = Math.max(pad, Math.min(width - pad, bel.x));
+    bel.y = Math.max(pad, Math.min(height - pad, bel.y));
+
+    const obstacles = [...rocks, ...knots, ...forges, ...basins];
+    obstacles.forEach(obs => {
+      const dx = bel.x - obs.x;
+      const dy = bel.y - obs.y;
+      const dist = Math.hypot(dx, dy);
+      const minD = bel.r + (obs.r || 20);
+      if (dist < minD && dist > 0.001) {
+        bel.x = obs.x + (dx / dist) * minD;
+        bel.y = obs.y + (dy / dist) * minD;
+      }
+    });
+
+    bellows.forEach(other => {
+      if (other === bel) return;
+      const dx = bel.x - other.x;
+      const dy = bel.y - other.y;
+      const dist = Math.hypot(dx, dy);
+      const minD = bel.r + other.r;
+      if (dist < minD && dist > 0.001) {
+        bel.x = other.x + (dx / dist) * minD;
+        bel.y = other.y + (dy / dist) * minD;
+      }
+    });
+
+    bel.x = Math.max(pad, Math.min(width - pad, bel.x));
+    bel.y = Math.max(pad, Math.min(height - pad, bel.y));
+    bel.nx = bel.x / width;
+    bel.ny = bel.y / height;
+  }
+
   function isPathBlockedByKnot(x1, y1, x2, y2) {
     const dx = x2 - x1;
     const dy = y2 - y1;
@@ -412,11 +447,9 @@
     if (Math.hypot(pos.x - pointerStart.x, pos.y - pointerStart.y) > 7) {
       didDrag = true;
     }
-    const pad = activeBellows.r;
-    activeBellows.x = Math.max(pad, Math.min(width - pad, pos.x - dragOffset.x));
-    activeBellows.y = Math.max(pad, Math.min(height - pad, pos.y - dragOffset.y));
-    activeBellows.nx = activeBellows.x / width;
-    activeBellows.ny = activeBellows.y / height;
+    activeBellows.x = pos.x - dragOffset.x;
+    activeBellows.y = pos.y - dragOffset.y;
+    resolveBellowsCollision(activeBellows);
   });
 
   function endPointer(e) {
@@ -1407,23 +1440,23 @@
     } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
       e.preventDefault();
       if (!consumeMove()) return;
-      bel.x = Math.max(bel.r, bel.x - step);
-      bel.nx = bel.x / width;
+      bel.x -= step;
+      resolveBellowsCollision(bel);
     } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
       e.preventDefault();
       if (!consumeMove()) return;
-      bel.x = Math.min(width - bel.r, bel.x + step);
-      bel.nx = bel.x / width;
+      bel.x += step;
+      resolveBellowsCollision(bel);
     } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
       e.preventDefault();
       if (!consumeMove()) return;
-      bel.y = Math.max(bel.r, bel.y - step);
-      bel.ny = bel.y / height;
+      bel.y -= step;
+      resolveBellowsCollision(bel);
     } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
       e.preventDefault();
       if (!consumeMove()) return;
-      bel.y = Math.min(height - bel.r, bel.y + step);
-      bel.ny = bel.y / height;
+      bel.y += step;
+      resolveBellowsCollision(bel);
     } else if (e.key === 'e' || e.key === 'E' || e.key === ']') {
       if (!consumeMove()) return;
       bel.angle = (bel.angle + 45) % 360;
