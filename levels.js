@@ -6,7 +6,9 @@ const LEVELS = [
     id: 1,
     name: "Gentle Awakening (Tutorial)",
     maxMoves: 10,
-    hint: "Tutorial: Tap the air bladder or press Puff! (Space) to blow the seed into the basin.",
+    targetTemp: 50,
+    holdDuration: 2.0,
+    hint: "Tutorial: Guide the seed into the basin & keep the hearth at 50°C for 2s to unlock Level 2!",
     bonsai: { x: 0.20, y: 0.84, scale: 1.0 },
     seeds: [
       { x: 0.22, y: 0.36 }

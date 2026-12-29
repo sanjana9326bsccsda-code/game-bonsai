@@ -49,6 +49,7 @@
   let lastTs = 0;
   let movesLeft = 8;
   let temperature = 18;
+  let tempHoldTimer = 0;
 
   // Active level entities (in pixel coordinates)
   let bonsai = null;
@@ -100,6 +101,7 @@
     topInstruction.innerHTML = lvl.hint;
     movesLeft = lvl.maxMoves || 8 + idx * 2;
     temperature = 18;
+    tempHoldTimer = 0;
     hudMoves.textContent = movesLeft;
     hudTemp.textContent = `${temperature}°C`;
     btnPuff.classList.remove('blowing');
@@ -231,6 +233,7 @@
     particles = [];
     const lvl = LEVELS[currentLevelIdx];
     movesLeft = lvl.maxMoves || 8 + currentLevelIdx * 2;
+    tempHoldTimer = 0;
     hudMoves.textContent = movesLeft;
     topInstruction.innerHTML = lvl.hint;
     btnPuff.classList.remove('blowing');
@@ -514,6 +517,21 @@
       fg.heat = Math.max(0.15, (fg.temp - 18) / 82);
     });
 
+    // Check target temperature hold condition
+    const lvl = LEVELS[currentLevelIdx];
+    if (lvl.targetTemp && forges.length > 0 && state !== 'won') {
+      const atTarget = forges.some(fg => fg.temp >= lvl.targetTemp);
+      if (atTarget) {
+        tempHoldTimer = Math.min(lvl.holdDuration, tempHoldTimer + dt);
+        topInstruction.innerHTML = `🔥 Maintaining ${lvl.targetTemp}°C: <strong>${tempHoldTimer.toFixed(1)}s / ${lvl.holdDuration.toFixed(1)}s</strong>`;
+        if (tempHoldTimer >= lvl.holdDuration) {
+          checkWin();
+        }
+      } else if (tempHoldTimer > 0) {
+        tempHoldTimer = Math.max(0, tempHoldTimer - dt * 0.5);
+      }
+    }
+
     // Update chimes & gates
     chimes.forEach(ch => {
       if (ch.swing > 0) ch.swing = Math.max(0, ch.swing - dt * 1.5);
@@ -653,7 +671,10 @@
   }
 
   function checkWin() {
-    if (seeds.every(s => s.captured)) {
+    const lvl = LEVELS[currentLevelIdx];
+    const seedsDone = seeds.every(s => s.captured);
+    const tempDone = !lvl.targetTemp || tempHoldTimer >= lvl.holdDuration;
+    if (seedsDone && tempDone && state !== 'won') {
       state = 'won';
       completedLevels.add(LEVELS[currentLevelIdx].id);
       localStorage.setItem('bonsai_bellows_done', JSON.stringify([...completedLevels]));
@@ -1396,12 +1417,18 @@
       const tile = document.createElement('button');
       tile.className = 'level-tile' + (idx === currentLevelIdx ? ' active' : '');
       const done = completedLevels.has(lvl.id);
-      tile.innerHTML = `<span class="num">${lvl.id}</span><span class="status">${done ? '🌸 Done' : lvl.name}</span>`;
-      tile.addEventListener('click', () => {
-        modalLevels.classList.add('hidden');
-        mainMenu.classList.add('hidden');
-        loadLevel(idx);
-      });
+      const locked = idx > 0 && !completedLevels.has(LEVELS[0].id);
+      tile.innerHTML = `<span class="num">${lvl.id}</span><span class="status">${locked ? '🔒 Locked' : (done ? '🌸 Done' : lvl.name)}</span>`;
+      if (!locked) {
+        tile.addEventListener('click', () => {
+          modalLevels.classList.add('hidden');
+          mainMenu.classList.add('hidden');
+          loadLevel(idx);
+        });
+      } else {
+        tile.style.opacity = '0.55';
+        tile.style.cursor = 'not-allowed';
+      }
       levelsGrid.appendChild(tile);
     });
     modalLevels.classList.remove('hidden');
