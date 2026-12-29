@@ -190,29 +190,46 @@ const LEVELS = [
   {
     id: 8,
     name: "Master's Courtyard",
-    hint: "Combine chimes, gates, and wind streams to achieve serenity.",
-    bonsai: { x: 0.18, y: 0.86, scale: 0.92 },
+    maxMoves: 12,
+    targetTemp: 42,
+    holdDuration: 1.5,
+    requireAllHearths: true,
+    hint: "Final Challenge (12 moves): Navigate 4 branch knots to link bellows networks, warm all 4 hearths to 42°C & capture both seeds!",
+    bonsai: { x: 0.16, y: 0.86, scale: 0.92 },
     seeds: [
       { x: 0.18, y: 0.26 },
       { x: 0.26, y: 0.36 }
     ],
     basins: [
-      { x: 0.82, y: 0.30, r: 0.05 },
-      { x: 0.82, y: 0.78, r: 0.05 }
+      { x: 0.84, y: 0.28, r: 0.05 },
+      { x: 0.84, y: 0.78, r: 0.05 }
     ],
     bellows: [
-      { x: 0.34, y: 0.60, angle: 0 },
-      { x: 0.56, y: 0.58, angle: 315 },
-      { x: 0.62, y: 0.28, angle: 45 }
+      { x: 0.32, y: 0.60, angle: 0 },
+      { x: 0.54, y: 0.58, angle: 315 },
+      { x: 0.60, y: 0.28, angle: 45 },
+      { x: 0.74, y: 0.54, angle: 90 }
+    ],
+    forges: [
+      { x: 0.42, y: 0.72 },
+      { x: 0.46, y: 0.38 },
+      { x: 0.68, y: 0.72 },
+      { x: 0.72, y: 0.36 }
+    ],
+    knots: [
+      { x: 0.44, y: 0.54, r: 0.045 },
+      { x: 0.56, y: 0.44, r: 0.042 },
+      { x: 0.64, y: 0.62, r: 0.045 },
+      { x: 0.70, y: 0.46, r: 0.042 }
     ],
     rocks: [
-      { x: 0.46, y: 0.76, r: 0.07 }
+      { x: 0.36, y: 0.80, r: 0.055 }
     ],
     chimes: [
-      { id: "c1", x: 0.48, y: 0.26, r: 0.04 }
+      { id: "c1", x: 0.48, y: 0.24, r: 0.04 }
     ],
     gates: [
-      { id: "g1", chimeId: "c1", x: 0.70, y: 0.54, w: 0.03, h: 0.48 }
+      { id: "g1", chimeId: "c1", x: 0.78, y: 0.54, w: 0.03, h: 0.46 }
     ]
   }
 ];
