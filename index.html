@@ -10,8 +10,24 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- Main Menu Overlay -->
+  <div id="main-menu" class="main-menu" role="dialog" aria-modal="true">
+    <div class="menu-card">
+      <div class="menu-emblem">🎋🌸</div>
+      <h1 class="menu-title">Bonsai Bellows</h1>
+      <p class="menu-subtitle">Guide the blossom seeds through the zen garden</p>
+
+      <div class="menu-actions">
+        <button id="menu-play" class="ctrl-btn primary menu-btn">Play</button>
+        <button id="menu-levels" class="ctrl-btn secondary menu-btn">Level Selection</button>
+        <button id="menu-help" class="ctrl-btn secondary menu-btn">How to Play</button>
+        <button id="menu-sound" class="ctrl-btn secondary menu-btn">Sound: On</button>
+      </div>
+    </div>
+  </div>
+
   <div id="app">
-    <!-- Top HUD -->
+    <!-- Top Instruction & HUD -->
     <header class="hud">
       <div class="hud-left">
         <button id="btn-levels" class="icon-btn" title="Select Level" aria-label="Select Level">
@@ -28,7 +44,19 @@
         </div>
       </div>
 
+      <div id="top-instruction" class="top-instruction">
+        Drag bellows to move · Tap to rotate · Press <strong>Puff!</strong>
+      </div>
+
       <div class="hud-right">
+        <div class="stat-pill" title="Moves">
+          <span class="stat-label">Moves</span>
+          <span id="hud-moves" class="stat-val">0</span>
+        </div>
+        <div class="stat-pill temp-pill" title="Garden Temperature">
+          <span class="stat-label">Temp</span>
+          <span id="hud-temp" class="stat-val">18°C</span>
+        </div>
         <button id="btn-sound" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
           <svg id="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
@@ -51,22 +79,19 @@
       </div>
     </header>
 
-    <!-- Main Canvas Area -->
+    <!-- Main Puzzle Area (Center) -->
     <main class="canvas-wrap">
       <canvas id="game-canvas"></canvas>
-      <div id="hint-banner" class="hint-banner">
-        Drag bellows to move · Tap/Click to rotate · Press <strong>Puff!</strong>
-      </div>
     </main>
 
     <!-- Bottom Controls -->
     <footer class="controls">
-      <button id="btn-reset" class="ctrl-btn secondary" title="Reset Level (R)">
+      <button id="btn-reset" class="ctrl-btn secondary" title="Restart Level (R)">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
           <path d="M3 3v5h5"/>
         </svg>
-        <span>Reset</span>
+        <span>Restart</span>
       </button>
 
       <button id="btn-puff" class="ctrl-btn primary" title="Release Blossom & Blow (Space)">

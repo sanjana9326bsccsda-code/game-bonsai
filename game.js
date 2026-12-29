@@ -6,7 +6,9 @@
   const hudLevelNum = document.getElementById('hud-level-num');
   const hudLevelName = document.getElementById('hud-level-name');
   const hudBellowsCount = document.getElementById('hud-bellows-count');
-  const hintBanner = document.getElementById('hint-banner');
+  const topInstruction = document.getElementById('top-instruction');
+  const hudMoves = document.getElementById('hud-moves');
+  const hudTemp = document.getElementById('hud-temp');
   const btnPuff = document.getElementById('btn-puff');
   const btnPuffLabel = document.getElementById('btn-puff-label');
   const btnReset = document.getElementById('btn-reset');
@@ -29,6 +31,12 @@
   const btnCloseHelp = document.getElementById('btn-close-help');
   const btnStartPlay = document.getElementById('btn-start-play');
 
+  const mainMenu = document.getElementById('main-menu');
+  const menuPlay = document.getElementById('menu-play');
+  const menuLevels = document.getElementById('menu-levels');
+  const menuHelp = document.getElementById('menu-help');
+  const menuSound = document.getElementById('menu-sound');
+
   // Game State
   let width = 800;
   let height = 500;
@@ -39,6 +47,8 @@
   let state = 'idle'; // 'idle' | 'blowing' | 'won'
   let time = 0;
   let lastTs = 0;
+  let moves = 0;
+  let temperature = 18;
 
   // Active level entities (in pixel coordinates)
   let bonsai = null;
@@ -84,7 +94,11 @@
     hudLevelNum.textContent = lvl.id;
     hudLevelName.textContent = lvl.name;
     hudBellowsCount.textContent = lvl.bellows.length;
-    hintBanner.innerHTML = lvl.hint;
+    topInstruction.innerHTML = lvl.hint;
+    moves = 0;
+    temperature = 18;
+    hudMoves.textContent = moves;
+    hudTemp.textContent = `${temperature}°C`;
     btnPuff.classList.remove('blowing');
     btnPuffLabel.textContent = 'Puff!';
     modalWin.classList.add('hidden');
@@ -193,8 +207,12 @@
       return;
     }
     state = 'blowing';
+    moves++;
+    temperature = Math.min(26, temperature + 1);
+    hudMoves.textContent = moves;
+    hudTemp.textContent = `${temperature}°C`;
     btnPuff.classList.add('blowing');
-    btnPuffLabel.textContent = 'Reset';
+    btnPuffLabel.textContent = 'Restart';
     ZenAudio.playPuff();
 
     // Give seeds a tiny initial release nudge
@@ -258,6 +276,8 @@
     } else {
       ZenAudio.playClick(260);
     }
+    moves++;
+    hudMoves.textContent = moves;
     activeBellows = null;
   }
 
@@ -452,19 +472,8 @@
   function draw() {
     ctx.clearRect(0, 0, width, height);
 
-    // Subtle zen sand ripples at bottom
-    ctx.strokeStyle = 'rgba(200, 188, 165, 0.35)';
-    ctx.lineWidth = 1.5;
-    for (let i = 0; i < 4; i++) {
-      const yBase = height - 18 - i * 10;
-      ctx.beginPath();
-      for (let x = 0; x <= width; x += 24) {
-        const y = yBase + Math.sin(x * 0.02 + i) * 2.5;
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-    }
+    // Draw Japanese miniature garden terraces, paths, wooden platforms & small trees
+    drawGardenBackdrop();
 
     // Draw Bonsai Tree
     drawBonsai();
@@ -616,6 +625,240 @@
     });
   }
 
+  function drawGardenBackdrop() {
+    // 0. Peaceful sky gradient
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, height * 0.65);
+    skyGrad.addColorStop(0, '#eef3eb');
+    skyGrad.addColorStop(0.6, '#f6f1e7');
+    skyGrad.addColorStop(1, '#efe7d6');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, width, height);
+
+    // Soft drifting clouds
+    const clouds = [
+      { base: 0.15, y: 0.14, s: 1.0, speed: 6 },
+      { base: 0.55, y: 0.10, s: 1.25, speed: 4.5 },
+      { base: 0.85, y: 0.20, s: 0.85, speed: 5.5 }
+    ];
+    clouds.forEach(c => {
+      const cx = ((c.base * width + time * c.speed) % (width + 160)) - 80;
+      const cy = c.y * height;
+      const r = minDim() * 0.055 * c.s;
+      ctx.fillStyle = 'rgba(255, 253, 248, 0.72)';
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.arc(cx + r * 0.9, cy + r * 0.15, r * 0.75, 0, Math.PI * 2);
+      ctx.arc(cx - r * 0.85, cy + r * 0.2, r * 0.7, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Distant layered mountains
+    const mountains = [
+      { y: height * 0.56, peak: height * 0.26, offset: 0.2, color: 'rgba(154, 173, 162, 0.35)' },
+      { y: height * 0.60, peak: height * 0.34, offset: 0.65, color: 'rgba(130, 152, 139, 0.42)' }
+    ];
+    mountains.forEach(m => {
+      ctx.fillStyle = m.color;
+      ctx.beginPath();
+      ctx.moveTo(0, m.y);
+      ctx.quadraticCurveTo(width * m.offset, m.peak, width * (m.offset + 0.35), m.y);
+      ctx.quadraticCurveTo(width * 0.85, m.peak + 30, width, m.y);
+      ctx.lineTo(width, height);
+      ctx.lineTo(0, height);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // Swaying background bamboo stalks
+    const bambooClusters = [
+      { x: width * 0.05, h: height * 0.52, count: 3 },
+      { x: width * 0.93, h: height * 0.55, count: 3 }
+    ];
+    bambooClusters.forEach(bc => {
+      for (let i = 0; i < bc.count; i++) {
+        const bx = bc.x + (i - 1) * 11;
+        const sway = Math.sin(time * 1.1 + i * 0.8 + bc.x) * 6;
+        const topY = height * 0.64 - bc.h * (0.85 + i * 0.08);
+        ctx.strokeStyle = 'rgba(116, 145, 106, 0.55)';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(bx, height * 0.65);
+        ctx.quadraticCurveTo(bx + sway * 0.4, (height * 0.65 + topY) / 2, bx + sway, topY);
+        ctx.stroke();
+      }
+    });
+
+    // Warm glowing stone lanterns (toro)
+    drawLantern(width * 0.27, height * 0.61, minDim() * 0.045);
+    drawLantern(width * 0.72, height * 0.74, minDim() * 0.042);
+
+    // 1. Japanese-inspired layered terraces (back to front)
+    const terraces = [
+      { y: height * 0.62, amp: 14, freq: 0.005, fill: '#ebe3d0', edge: '#cfc4ab', moss: '#8aa37e' },
+      { y: height * 0.76, amp: 10, freq: 0.0065, fill: '#e5dbc4', edge: '#c4b79b', moss: '#7c996f' },
+      { y: height * 0.88, amp: 7, freq: 0.008, fill: '#dfd3b8', edge: '#b8aa8c', moss: '#6f8b63' }
+    ];
+
+    terraces.forEach((t, idx) => {
+      ctx.beginPath();
+      ctx.moveTo(0, height);
+      for (let x = 0; x <= width; x += 18) {
+        const y = t.y + Math.sin(x * t.freq + idx * 1.7) * t.amp;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(width, height);
+      ctx.closePath();
+      ctx.fillStyle = t.fill;
+      ctx.fill();
+
+      // Stone terrace retaining edge
+      ctx.beginPath();
+      for (let x = 0; x <= width; x += 18) {
+        const y = t.y + Math.sin(x * t.freq + idx * 1.7) * t.amp;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = t.edge;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      // Soft moss trim along terrace lip
+      ctx.strokeStyle = t.moss;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([14, 10]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+
+    // 2. Subtle zen raked sand ripples in foreground
+    ctx.strokeStyle = 'rgba(184, 170, 140, 0.35)';
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < 3; i++) {
+      const yBase = height - 14 - i * 9;
+      ctx.beginPath();
+      for (let x = 0; x <= width; x += 24) {
+        const y = yBase + Math.sin(x * 0.02 + i) * 2;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    // 3. Short winding stepping-stone paths (tobi-ishi)
+    const stones = [
+      { x: width * 0.34, y: height * 0.87, rx: 14, ry: 7, rot: -0.1 },
+      { x: width * 0.41, y: height * 0.84, rx: 12, ry: 6, rot: 0.15 },
+      { x: width * 0.48, y: height * 0.86, rx: 15, ry: 7, rot: -0.05 },
+      { x: width * 0.56, y: height * 0.83, rx: 13, ry: 6, rot: 0.1 },
+      { x: width * 0.63, y: height * 0.86, rx: 14, ry: 7, rot: -0.12 }
+    ];
+    stones.forEach(st => {
+      ctx.save();
+      ctx.translate(st.x, st.y);
+      ctx.rotate(st.rot);
+      ctx.fillStyle = '#aba393';
+      ctx.strokeStyle = '#8a8273';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, st.rx, st.ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // 4. Wooden platforms (hinoki/cedar decks)
+    drawWoodenPlatform(width * 0.12, height * 0.77, minDim() * 0.22, 14);
+    drawWoodenPlatform(width * 0.74, height * 0.64, minDim() * 0.20, 12);
+
+    // 5. Small decorative miniature trees on terraces
+    drawSmallTree(width * 0.08, height * 0.64, minDim() * 0.09, '#c96450', '#d97a66'); // Japanese maple (momiji)
+    drawSmallTree(width * 0.91, height * 0.63, minDim() * 0.10, '#4f6e4e', '#638562'); // Miniature pine (matsu)
+    drawSmallTree(width * 0.86, height * 0.88, minDim() * 0.075, '#5c7a5b', '#739471');
+  }
+
+  function drawWoodenPlatform(x, y, w, h) {
+    ctx.save();
+    ctx.translate(x, y);
+    // Support posts
+    ctx.fillStyle = '#6e4c36';
+    ctx.fillRect(w * 0.12, h * 0.5, 5, 14);
+    ctx.fillRect(w * 0.82, h * 0.5, 5, 14);
+
+    // Main cedar deck
+    ctx.fillStyle = '#b5845b';
+    ctx.strokeStyle = '#754e32';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.roundRect(0, 0, w, h, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    // Plank lines
+    ctx.strokeStyle = 'rgba(117, 78, 50, 0.45)';
+    ctx.lineWidth = 1;
+    for (let px = w * 0.25; px < w * 0.9; px += w * 0.25) {
+      ctx.beginPath();
+      ctx.moveTo(px, 1);
+      ctx.lineTo(px, h - 1);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawSmallTree(x, y, s, c1, c2) {
+    const sway = Math.sin(time * 1.6 + x) * 2;
+    ctx.save();
+    ctx.translate(x, y);
+    // Trunk
+    ctx.strokeStyle = '#5a4232';
+    ctx.lineWidth = Math.max(3, s * 0.16);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-s * 0.15, -s * 0.45, sway * 0.4, -s * 0.85);
+    ctx.stroke();
+
+    // Foliage
+    ctx.fillStyle = c1;
+    ctx.beginPath();
+    ctx.arc(-s * 0.22 + sway, -s * 0.72, s * 0.34, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = c2;
+    ctx.beginPath();
+    ctx.arc(s * 0.16 + sway, -s * 0.92, s * 0.38, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawLantern(x, y, s) {
+    const flicker = 0.85 + 0.15 * Math.sin(time * 4.2 + x);
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Pedestal
+    ctx.fillStyle = '#8f8b81';
+    ctx.fillRect(-s * 0.22, -s * 0.35, s * 0.44, s * 0.35);
+
+    // Glowing paper/firebox
+    ctx.shadowColor = `rgba(245, 195, 100, ${0.7 * flicker})`;
+    ctx.shadowBlur = 14 * flicker;
+    ctx.fillStyle = `rgba(255, 224, 150, ${0.9 * flicker})`;
+    ctx.fillRect(-s * 0.26, -s * 0.78, s * 0.52, s * 0.43);
+    ctx.shadowBlur = 0;
+
+    // Stone roof
+    ctx.fillStyle = '#737067';
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.5, -s * 0.75);
+    ctx.lineTo(0, -s * 1.15);
+    ctx.lineTo(s * 0.5, -s * 0.75);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
   function drawBonsai() {
     if (!bonsai) return;
     const bx = bonsai.x * width;
@@ -670,18 +913,41 @@
     const rad = (bel.angle * Math.PI) / 180;
     ctx.rotate(rad);
 
-    // Wind cone preview
-    const coneLen = minDim() * 0.24;
+    // Glowing force area (spirit-wind field)
+    const coneLen = minDim() * 0.28;
+    const pulse = 0.75 + 0.25 * Math.sin(time * 3.5);
+    const activeBoost = state === 'blowing' ? 1.45 : 1.0;
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(116, 196, 168, 0.55)';
+    ctx.shadowBlur = 14 * activeBoost;
+
     const grad = ctx.createLinearGradient(bel.r * 0.6, 0, coneLen, 0);
-    grad.addColorStop(0, 'rgba(92, 122, 91, 0.18)');
-    grad.addColorStop(1, 'rgba(92, 122, 91, 0.0)');
+    grad.addColorStop(0, `rgba(116, 196, 168, ${0.34 * pulse * activeBoost})`);
+    grad.addColorStop(0.55, `rgba(152, 218, 192, ${0.16 * pulse * activeBoost})`);
+    grad.addColorStop(1, 'rgba(152, 218, 192, 0.0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.moveTo(bel.r * 0.6, 0);
-    ctx.lineTo(coneLen, -coneLen * 0.38);
-    ctx.lineTo(coneLen, coneLen * 0.38);
+    ctx.lineTo(coneLen, -coneLen * 0.4);
+    ctx.lineTo(coneLen, coneLen * 0.4);
     ctx.closePath();
     ctx.fill();
+
+    // Glowing animated force arcs inside the cone
+    ctx.strokeStyle = `rgba(130, 214, 184, ${0.42 * activeBoost})`;
+    ctx.lineWidth = 1.8;
+    for (let i = 0; i < 3; i++) {
+      const progress = ((time * (state === 'blowing' ? 1.8 : 0.7) + i * 0.33) % 1);
+      const dist = bel.r * 0.8 + progress * (coneLen - bel.r);
+      const arcR = dist * 0.32;
+      ctx.globalAlpha = (1 - progress) * 0.85;
+      ctx.beginPath();
+      ctx.arc(0, 0, dist, -0.34, 0.34);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
 
     // Squeeze animation
     const squeeze = 1 - bel.puffAnim * 0.18;
@@ -752,13 +1018,25 @@
     }
   });
 
-  btnSound.addEventListener('click', () => {
+  function toggleSound() {
     const next = !ZenAudio.isEnabled();
     ZenAudio.setEnabled(next);
     iconSoundOn.classList.toggle('hidden', !next);
     iconSoundOff.classList.toggle('hidden', next);
+    menuSound.textContent = `Sound: ${next ? 'On' : 'Off'}`;
     if (next) ZenAudio.playClick(400);
+  }
+
+  btnSound.addEventListener('click', toggleSound);
+  menuSound.addEventListener('click', toggleSound);
+
+  menuPlay.addEventListener('click', () => {
+    mainMenu.classList.add('hidden');
+    ZenAudio.playClick(360);
   });
+
+  menuHelp.addEventListener('click', () => modalHelp.classList.remove('hidden'));
+  menuLevels.addEventListener('click', () => btnLevels.click());
 
   btnHelp.addEventListener('click', () => modalHelp.classList.remove('hidden'));
   btnCloseHelp.addEventListener('click', () => modalHelp.classList.add('hidden'));
@@ -773,6 +1051,7 @@
       tile.innerHTML = `<span class="num">${lvl.id}</span><span class="status">${done ? '🌸 Done' : lvl.name}</span>`;
       tile.addEventListener('click', () => {
         modalLevels.classList.add('hidden');
+        mainMenu.classList.add('hidden');
         loadLevel(idx);
       });
       levelsGrid.appendChild(tile);

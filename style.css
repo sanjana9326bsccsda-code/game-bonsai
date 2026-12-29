@@ -56,7 +56,46 @@ html, body {
 .hud-left, .hud-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+}
+
+.top-instruction {
+  flex: 1;
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  padding: 0 10px;
+  line-height: 1.25;
+}
+
+.stat-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 54px;
+  height: 38px;
+  padding: 0 8px;
+  background: var(--bg-paper);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.stat-label {
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.stat-val {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.temp-pill .stat-val {
+  color: var(--sage-dark);
 }
 
 .level-badge {
@@ -343,10 +382,71 @@ html, body {
   font-size: 0.82rem;
 }
 
-@media (max-width: 520px) {
-  .hint-banner {
-    font-size: 0.7rem;
-    padding: 4px 10px;
+/* Main Menu */
+.main-menu {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(238, 243, 235, 0.96) 0%, rgba(246, 241, 231, 0.98) 100%);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 40;
+}
+
+.menu-card {
+  width: 100%;
+  max-width: 360px;
+  background: var(--bg-paper);
+  border: 2px solid var(--border);
+  border-radius: 24px;
+  padding: 28px 24px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.menu-emblem {
+  font-size: 2.6rem;
+  margin-bottom: 6px;
+}
+
+.menu-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.menu-subtitle {
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  margin-bottom: 22px;
+}
+
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.menu-btn {
+  width: 100%;
+  max-width: none !important;
+}
+
+@media (max-width: 640px) {
+  .hud {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .top-instruction {
+    order: 3;
+    flex-basis: 100%;
+    font-size: 0.76rem;
+    padding: 4px 0 0;
+    border-top: 1px solid var(--border);
   }
   .ctrl-btn {
     height: 46px;
