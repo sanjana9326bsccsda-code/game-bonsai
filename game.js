@@ -249,6 +249,27 @@
     };
   }
 
+  function spawnAirflowStream(x1, y1, x2, y2, color = 'rgba(130, 214, 184, 0.85)') {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 4) return;
+    const steps = 6;
+    for (let i = 0; i < steps; i++) {
+      const speed = (dist / 0.35) * (0.85 + Math.random() * 0.3);
+      particles.push({
+        x: x1 + (dx * i) / steps * 0.2,
+        y: y1 + (dy * i) / steps * 0.2,
+        vx: (dx / dist) * speed,
+        vy: (dy / dist) * speed,
+        life: 0,
+        maxLife: 0.35,
+        size: 3.2,
+        color
+      });
+    }
+  }
+
   function compressBladder(bel) {
     bel.bladderSquish = 1.0;
     bel.puffAnim = 1.0;
@@ -258,6 +279,11 @@
 
     // Spawn a burst of wind particles from the connected bellows nozzle
     const rad = (bel.angle * Math.PI) / 180;
+    const bladderX = bel.x - Math.cos(rad) * (bel.r * 1.45);
+    const bladderY = bel.y - Math.sin(rad) * (bel.r * 1.45);
+    // Airflow from air bladder -> bellows
+    spawnAirflowStream(bladderX, bladderY, bel.x, bel.y, 'rgba(152, 224, 198, 0.9)');
+
     for (let i = 0; i < 12; i++) {
       const spread = (Math.random() - 0.5) * 0.36;
       const speed = 260 + Math.random() * 140;
@@ -279,6 +305,7 @@
       if (other === bel) return;
       if (Math.hypot(other.x - bel.x, other.y - bel.y) <= transferRange) {
         other.puffAnim = Math.max(other.puffAnim, 0.7);
+        spawnAirflowStream(bel.x, bel.y, other.x, other.y, 'rgba(116, 196, 168, 0.8)');
       }
     });
     forges.forEach(fg => {
@@ -286,6 +313,7 @@
         fg.heat = Math.min(1.0, fg.heat + 0.45);
         temperature = Math.min(32, temperature + 1);
         hudTemp.textContent = `${temperature}°C`;
+        spawnAirflowStream(bel.x, bel.y, fg.x, fg.y, 'rgba(245, 165, 95, 0.85)');
         for (let i = 0; i < 8; i++) {
           particles.push({
             x: fg.x + (Math.random() - 0.5) * fg.r,
