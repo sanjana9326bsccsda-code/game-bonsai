@@ -520,7 +520,9 @@
     // Check target temperature hold condition
     const lvl = LEVELS[currentLevelIdx];
     if (lvl.targetTemp && forges.length > 0 && state !== 'won') {
-      const atTarget = forges.some(fg => fg.temp >= lvl.targetTemp);
+      const atTarget = lvl.requireAllHearths
+        ? forges.every(fg => fg.temp >= lvl.targetTemp)
+        : forges.some(fg => fg.temp >= lvl.targetTemp);
       if (atTarget) {
         tempHoldTimer = Math.min(lvl.holdDuration, tempHoldTimer + dt);
         topInstruction.innerHTML = `🔥 Maintaining ${lvl.targetTemp}°C: <strong>${tempHoldTimer.toFixed(1)}s / ${lvl.holdDuration.toFixed(1)}s</strong>`;

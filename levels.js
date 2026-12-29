@@ -31,7 +31,10 @@ const LEVELS = [
     id: 2,
     name: "Three Hearths",
     maxMoves: 9,
-    hint: "Medium: 9 moves! Route airflow around the branch knots to warm the three connected hearths & guide the seed.",
+    targetTemp: 40,
+    holdDuration: 1.5,
+    requireAllHearths: true,
+    hint: "Medium: 9 moves! Sequence your air bladders around branch knots to keep all 3 hearths at 40°C!",
     bonsai: { x: 0.16, y: 0.85, scale: 0.95 },
     seeds: [
       { x: 0.18, y: 0.28 }
