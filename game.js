@@ -357,6 +357,7 @@
     if (!consumeMove()) return;
     bel.bladderSquish = 1.0;
     bel.puffAnim = 1.0;
+    ZenAudio.playCompress();
     ZenAudio.playPuff();
 
     // Spawn a burst of wind particles from the connected bellows nozzle
@@ -1417,6 +1418,7 @@
   menuPlay.addEventListener('click', () => {
     mainMenu.classList.add('hidden');
     ZenAudio.playClick(360);
+    ZenAudio.startMusic();
   });
 
   menuHelp.addEventListener('click', () => modalHelp.classList.remove('hidden'));
