@@ -4,6 +4,29 @@
 const LEVELS = [
   {
     id: 1,
+    name: "Gentle Awakening (Tutorial)",
+    maxMoves: 10,
+    hint: "Tutorial: Tap the air bladder or press Puff! (Space) to blow the seed into the basin.",
+    bonsai: { x: 0.20, y: 0.84, scale: 1.0 },
+    seeds: [
+      { x: 0.22, y: 0.36 }
+    ],
+    basins: [
+      { x: 0.76, y: 0.62, r: 0.06 }
+    ],
+    bellows: [
+      { x: 0.28, y: 0.62, angle: 0 }
+    ],
+    forges: [
+      { x: 0.52, y: 0.72 }
+    ],
+    knots: [],
+    rocks: [],
+    chimes: [],
+    gates: []
+  },
+  {
+    id: 2,
     name: "First Breeze",
     hint: "Drag the bellows under the blossom, tap to aim right, then press Puff!",
     bonsai: { x: 0.22, y: 0.84, scale: 1.0 },
@@ -24,7 +47,7 @@ const LEVELS = [
     gates: []
   },
   {
-    id: 2,
+    id: 3,
     name: "Twin Gusts",
     hint: "Chain two bellows together to carry the seed over the mossy boulder.",
     bonsai: { x: 0.18, y: 0.85, scale: 0.95 },
@@ -51,7 +74,7 @@ const LEVELS = [
     gates: []
   },
   {
-    id: 3,
+    id: 4,
     name: "Brass Chime",
     hint: "Ring the brass wind chime to open the bamboo gate!",
     bonsai: { x: 0.20, y: 0.85, scale: 0.95 },
@@ -80,7 +103,7 @@ const LEVELS = [
     ]
   },
   {
-    id: 4,
+    id: 5,
     name: "Stone Ricochet",
     hint: "Seeds bounce gently off garden stones. Use them to your advantage!",
     bonsai: { x: 0.16, y: 0.86, scale: 0.9 },
@@ -105,7 +128,7 @@ const LEVELS = [
     gates: []
   },
   {
-    id: 5,
+    id: 6,
     name: "Twin Blossoms",
     hint: "Guide both blossom seeds into the two offering basins.",
     bonsai: { x: 0.50, y: 0.88, scale: 1.0 },
@@ -130,7 +153,7 @@ const LEVELS = [
     gates: []
   },
   {
-    id: 6,
+    id: 7,
     name: "Master's Courtyard",
     hint: "Combine chimes, gates, and wind streams to achieve serenity.",
     bonsai: { x: 0.18, y: 0.86, scale: 0.92 },
