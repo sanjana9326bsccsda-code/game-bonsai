@@ -47,7 +47,7 @@
   let state = 'idle'; // 'idle' | 'blowing' | 'won'
   let time = 0;
   let lastTs = 0;
-  let moves = 0;
+  let movesLeft = 8;
   let temperature = 18;
 
   // Active level entities (in pixel coordinates)
@@ -97,9 +97,9 @@
     hudLevelName.textContent = lvl.name;
     hudBellowsCount.textContent = lvl.bellows.length;
     topInstruction.innerHTML = lvl.hint;
-    moves = 0;
+    movesLeft = lvl.maxMoves || 8 + idx * 2;
     temperature = 18;
-    hudMoves.textContent = moves;
+    hudMoves.textContent = movesLeft;
     hudTemp.textContent = `${temperature}°C`;
     btnPuff.classList.remove('blowing');
     btnPuffLabel.textContent = 'Puff!';
@@ -203,9 +203,26 @@
     });
   }
 
+  function consumeMove() {
+    if (movesLeft <= 0) {
+      topInstruction.innerHTML = '<strong>Out of moves!</strong> Press <strong>Restart</strong> to try again.';
+      return false;
+    }
+    movesLeft--;
+    hudMoves.textContent = movesLeft;
+    if (movesLeft === 0 && state !== 'won') {
+      topInstruction.innerHTML = 'Last move used! Press <strong>Restart</strong> if needed.';
+    }
+    return true;
+  }
+
   function resetSimulation() {
     state = 'idle';
     particles = [];
+    const lvl = LEVELS[currentLevelIdx];
+    movesLeft = lvl.maxMoves || 8 + currentLevelIdx * 2;
+    hudMoves.textContent = movesLeft;
+    topInstruction.innerHTML = lvl.hint;
     btnPuff.classList.remove('blowing');
     btnPuffLabel.textContent = 'Puff!';
     basins.forEach(b => { b.filled = false; b.pulse = 0; });
@@ -221,10 +238,9 @@
       ZenAudio.playClick(240);
       return;
     }
+    if (!consumeMove()) return;
     state = 'blowing';
-    moves++;
     temperature = Math.min(26, temperature + 1);
-    hudMoves.textContent = moves;
     hudTemp.textContent = `${temperature}°C`;
     btnPuff.classList.add('blowing');
     btnPuffLabel.textContent = 'Restart';
@@ -272,11 +288,10 @@
   }
 
   function compressBladder(bel) {
+    if (!consumeMove()) return;
     bel.bladderSquish = 1.0;
     bel.puffAnim = 1.0;
     ZenAudio.playPuff();
-    moves++;
-    hudMoves.textContent = moves;
 
     // Spawn a burst of wind particles from the connected bellows nozzle
     const rad = (bel.angle * Math.PI) / 180;
@@ -382,13 +397,15 @@
     if (!activeBellows) return;
     if (!didDrag) {
       // Tap/click rotates 45 degrees
-      activeBellows.angle = (activeBellows.angle + 45) % 360;
-      ZenAudio.playClick(360);
+      if (consumeMove()) {
+        activeBellows.angle = (activeBellows.angle + 45) % 360;
+        ZenAudio.playClick(360);
+      }
     } else {
-      ZenAudio.playClick(260);
+      if (consumeMove()) {
+        ZenAudio.playClick(260);
+      }
     }
-    moves++;
-    hudMoves.textContent = moves;
     activeBellows = null;
   }
 
