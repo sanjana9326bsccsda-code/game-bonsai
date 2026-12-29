@@ -1338,31 +1338,31 @@
       }
     } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
       e.preventDefault();
+      if (!consumeMove()) return;
       bel.x = Math.max(bel.r, bel.x - step);
       bel.nx = bel.x / width;
-      moves++; hudMoves.textContent = moves;
     } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
       e.preventDefault();
+      if (!consumeMove()) return;
       bel.x = Math.min(width - bel.r, bel.x + step);
       bel.nx = bel.x / width;
-      moves++; hudMoves.textContent = moves;
     } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
       e.preventDefault();
+      if (!consumeMove()) return;
       bel.y = Math.max(bel.r, bel.y - step);
       bel.ny = bel.y / height;
-      moves++; hudMoves.textContent = moves;
     } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
       e.preventDefault();
+      if (!consumeMove()) return;
       bel.y = Math.min(height - bel.r, bel.y + step);
       bel.ny = bel.y / height;
-      moves++; hudMoves.textContent = moves;
     } else if (e.key === 'e' || e.key === 'E' || e.key === ']') {
+      if (!consumeMove()) return;
       bel.angle = (bel.angle + 45) % 360;
-      moves++; hudMoves.textContent = moves;
       ZenAudio.playClick(360);
     } else if (e.key === 'q' || e.key === 'Q' || e.key === '[') {
+      if (!consumeMove()) return;
       bel.angle = (bel.angle + 315) % 360;
-      moves++; hudMoves.textContent = moves;
       ZenAudio.playClick(340);
     }
   });
