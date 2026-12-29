@@ -60,8 +60,9 @@
   let gates = [];
   let particles = [];
 
-  // Pointer interaction state
+  // Pointer & Keyboard interaction state
   let activeBellows = null;
+  let selectedBellowsIdx = 0;
   let dragOffset = { x: 0, y: 0 };
   let pointerStart = { x: 0, y: 0 };
   let didDrag = false;
@@ -244,6 +245,7 @@
       const dy = pos.y - bel.y;
       if (Math.hypot(dx, dy) <= bel.r * 1.35) {
         activeBellows = bel;
+        selectedBellowsIdx = i;
         dragOffset.x = dx;
         dragOffset.y = dy;
         pointerStart = { ...pos };
@@ -592,8 +594,8 @@
     ctx.globalAlpha = 1;
 
     // Draw Bellows
-    bellows.forEach(bel => {
-      drawBellows(bel);
+    bellows.forEach((bel, idx) => {
+      drawBellows(bel, idx === selectedBellowsIdx);
     });
 
     // Draw Seeds
@@ -907,9 +909,21 @@
     ctx.restore();
   }
 
-  function drawBellows(bel) {
+  function drawBellows(bel, isSelected) {
     ctx.save();
     ctx.translate(bel.x, bel.y);
+
+    // Selection ring for keyboard/pointer feedback
+    if (isSelected && state === 'idle') {
+      ctx.beginPath();
+      ctx.arc(0, 0, bel.r * 1.15, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(200, 100, 70, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
     const rad = (bel.angle * Math.PI) / 180;
     ctx.rotate(rad);
 
@@ -1061,13 +1075,62 @@
 
   btnCloseLevels.addEventListener('click', () => modalLevels.classList.add('hidden'));
 
-  // Keyboard shortcuts for Desktop
+  // Keyboard shortcuts for Desktop (Air Bladder / Bellows & Game Controls)
   window.addEventListener('keydown', e => {
+    if (!mainMenu.classList.contains('hidden')) return;
+
     if (e.code === 'Space') {
       e.preventDefault();
       triggerPuff();
-    } else if (e.key === 'r' || e.key === 'R') {
+      return;
+    }
+    if (e.key === 'r' || e.key === 'R') {
       resetSimulation();
+      return;
+    }
+
+    if (!bellows.length || state === 'won') return;
+    const bel = bellows[selectedBellowsIdx % bellows.length];
+    const step = 18;
+
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      selectedBellowsIdx = (selectedBellowsIdx + 1) % bellows.length;
+      ZenAudio.playClick(300);
+    } else if (e.key >= '1' && e.key <= '9') {
+      const idx = parseInt(e.key, 10) - 1;
+      if (idx < bellows.length) {
+        selectedBellowsIdx = idx;
+        ZenAudio.playClick(300);
+      }
+    } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+      e.preventDefault();
+      bel.x = Math.max(bel.r, bel.x - step);
+      bel.nx = bel.x / width;
+      moves++; hudMoves.textContent = moves;
+    } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+      e.preventDefault();
+      bel.x = Math.min(width - bel.r, bel.x + step);
+      bel.nx = bel.x / width;
+      moves++; hudMoves.textContent = moves;
+    } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+      e.preventDefault();
+      bel.y = Math.max(bel.r, bel.y - step);
+      bel.ny = bel.y / height;
+      moves++; hudMoves.textContent = moves;
+    } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+      e.preventDefault();
+      bel.y = Math.min(height - bel.r, bel.y + step);
+      bel.ny = bel.y / height;
+      moves++; hudMoves.textContent = moves;
+    } else if (e.key === 'e' || e.key === 'E' || e.key === ']') {
+      bel.angle = (bel.angle + 45) % 360;
+      moves++; hudMoves.textContent = moves;
+      ZenAudio.playClick(360);
+    } else if (e.key === 'q' || e.key === 'Q' || e.key === '[') {
+      bel.angle = (bel.angle + 315) % 360;
+      moves++; hudMoves.textContent = moves;
+      ZenAudio.playClick(340);
     }
   });
 
