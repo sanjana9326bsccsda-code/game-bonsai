@@ -132,7 +132,8 @@
       nx: fg.x, ny: fg.y,
       x: 0, y: 0,
       r: 22,
-      heat: 0.25
+      temp: 20,
+      heat: 0.2
     }));
     rocks = lvl.rocks.map(rk => ({
       nx: rk.x, ny: rk.y, nr: rk.r,
@@ -310,7 +311,8 @@
     });
     forges.forEach(fg => {
       if (Math.hypot(fg.x - bel.x, fg.y - bel.y) <= transferRange) {
-        fg.heat = Math.min(1.0, fg.heat + 0.45);
+        fg.temp = Math.min(100, fg.temp + 18);
+        fg.heat = (fg.temp - 18) / 82;
         temperature = Math.min(32, temperature + 1);
         hudTemp.textContent = `${temperature}°C`;
         spawnAirflowStream(bel.x, bel.y, fg.x, fg.y, 'rgba(245, 165, 95, 0.85)');
@@ -428,9 +430,12 @@
       if (p.life >= p.maxLife) particles.splice(i, 1);
     }
 
-    // Update forge heat
+    // Update hearth temperature (gradually cools over time)
     forges.forEach(fg => {
-      if (fg.heat > 0.25) fg.heat = Math.max(0.25, fg.heat - dt * 0.18);
+      if (fg.temp > 18) {
+        fg.temp = Math.max(18, fg.temp - dt * 4.5);
+      }
+      fg.heat = Math.max(0.15, (fg.temp - 18) / 82);
     });
 
     // Update chimes & gates
@@ -1067,6 +1072,29 @@
     ctx.beginPath();
     ctx.ellipse(0, -fg.r * 0.3, fg.r * 0.58, fg.r * 0.22, 0, 0, Math.PI * 2);
     ctx.fill();
+
+    // Hearth Temperature Meter
+    const barW = fg.r * 1.9;
+    const barH = 6;
+    const barY = fg.r * 0.78;
+    const pct = Math.max(0, Math.min(1, (fg.temp - 18) / 82));
+
+    ctx.fillStyle = 'rgba(44, 48, 40, 0.75)';
+    ctx.beginPath();
+    ctx.roundRect(-barW / 2, barY, barW, barH, 3);
+    ctx.fill();
+
+    if (pct > 0.02) {
+      ctx.fillStyle = pct > 0.65 ? '#e85d3f' : pct > 0.3 ? '#e8a23f' : '#74c4a8';
+      ctx.beginPath();
+      ctx.roundRect(-barW / 2 + 1, barY + 1, (barW - 2) * pct, barH - 2, 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = '#2c3028';
+    ctx.font = '600 10px Outfit, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${Math.round(fg.temp)}°C`, 0, barY + 16);
 
     ctx.restore();
   }
