@@ -41,6 +41,9 @@ const LEVELS = [
     forges: [
       { x: 0.72, y: 0.56 }
     ],
+    knots: [
+      { x: 0.48, y: 0.62, r: 0.048 }
+    ],
     rocks: [
       { x: 0.50, y: 0.40, r: 0.075 }
     ],
@@ -64,6 +67,9 @@ const LEVELS = [
     ],
     forges: [
       { x: 0.72, y: 0.38 }
+    ],
+    knots: [
+      { x: 0.46, y: 0.42, r: 0.048 }
     ],
     rocks: [],
     chimes: [
@@ -91,6 +97,9 @@ const LEVELS = [
     rocks: [
       { x: 0.50, y: 0.70, r: 0.08 },
       { x: 0.50, y: 0.26, r: 0.065 }
+    ],
+    knots: [
+      { x: 0.48, y: 0.48, r: 0.05 }
     ],
     chimes: [],
     gates: []

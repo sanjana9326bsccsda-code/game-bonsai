@@ -56,6 +56,7 @@
   let basins = [];
   let bellows = [];
   let forges = [];
+  let knots = [];
   let rocks = [];
   let chimes = [];
   let gates = [];
@@ -135,6 +136,10 @@
       temp: 20,
       heat: 0.2
     }));
+    knots = (lvl.knots || []).map(kn => ({
+      nx: kn.x, ny: kn.y, nr: kn.r,
+      x: 0, y: 0, r: 0
+    }));
     rocks = lvl.rocks.map(rk => ({
       nx: rk.x, ny: rk.y, nr: rk.r,
       x: 0, y: 0, r: 0
@@ -184,6 +189,11 @@
       fg.x = fg.nx * width;
       fg.y = fg.ny * height;
       fg.r = Math.max(20, m * 0.048);
+    });
+    knots.forEach(kn => {
+      kn.x = kn.nx * width;
+      kn.y = kn.ny * height;
+      kn.r = kn.nr * m;
     });
     rocks.forEach(rk => {
       rk.x = rk.nx * width;
@@ -266,6 +276,22 @@
     };
   }
 
+  function isPathBlockedByKnot(x1, y1, x2, y2) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq < 1) return false;
+    for (const kn of knots) {
+      const t = Math.max(0, Math.min(1, ((kn.x - x1) * dx + (kn.y - y1) * dy) / lenSq));
+      const px = x1 + t * dx;
+      const py = y1 + t * dy;
+      if (Math.hypot(kn.x - px, kn.y - py) < kn.r * 0.95) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   function spawnAirflowStream(x1, y1, x2, y2, color = 'rgba(130, 214, 184, 0.85)') {
     const dx = x2 - x1;
     const dy = y2 - y1;
@@ -315,17 +341,17 @@
       });
     }
 
-    // Transfer compressed air across bellows array & towards nearby forge stations
+    // Transfer compressed air across bellows array & towards nearby forge stations (unless blocked by a branch knot)
     const transferRange = minDim() * 0.42;
     bellows.forEach(other => {
       if (other === bel) return;
-      if (Math.hypot(other.x - bel.x, other.y - bel.y) <= transferRange) {
+      if (Math.hypot(other.x - bel.x, other.y - bel.y) <= transferRange && !isPathBlockedByKnot(bel.x, bel.y, other.x, other.y)) {
         other.puffAnim = Math.max(other.puffAnim, 0.7);
         spawnAirflowStream(bel.x, bel.y, other.x, other.y, 'rgba(116, 196, 168, 0.8)');
       }
     });
     forges.forEach(fg => {
-      if (Math.hypot(fg.x - bel.x, fg.y - bel.y) <= transferRange) {
+      if (Math.hypot(fg.x - bel.x, fg.y - bel.y) <= transferRange && !isPathBlockedByKnot(bel.x, bel.y, fg.x, fg.y)) {
         fg.temp = Math.min(100, fg.temp + 18);
         fg.heat = (fg.temp - 18) / 82;
         temperature = Math.min(32, temperature + 1);
@@ -492,7 +518,7 @@
           let diff = angleToSeed - rad;
           while (diff > Math.PI) diff -= Math.PI * 2;
           while (diff < -Math.PI) diff += Math.PI * 2;
-          if (Math.abs(diff) <= windHalfAngle) {
+          if (Math.abs(diff) <= windHalfAngle && !isPathBlockedByKnot(bel.x, bel.y, s.x, s.y)) {
             const falloff = 1 - dist / windRange;
             const strength = windForce * (0.45 + 0.55 * falloff);
             s.vx += Math.cos(rad) * strength * dt;
@@ -515,8 +541,8 @@
       if (s.y - s.r < 0) { s.y = s.r; s.vy = Math.abs(s.vy) * 0.65; ZenAudio.playBounce(); }
       if (s.y + s.r > height) { s.y = height - s.r; s.vy = -Math.abs(s.vy) * 0.55; s.vx *= 0.85; }
 
-      // Rock collisions
-      rocks.forEach(rk => {
+      // Rock & Branch Knot collisions
+      [...rocks, ...knots].forEach(rk => {
         const dx = s.x - rk.x;
         const dy = s.y - rk.y;
         const dist = Math.hypot(dx, dy);
@@ -742,7 +768,10 @@
     bellows.forEach(bel => {
       forges.forEach(fg => {
         if (Math.hypot(fg.x - bel.x, fg.y - bel.y) <= transferRange) {
-          ctx.strokeStyle = bel.puffAnim > 0.1 ? 'rgba(245, 145, 75, 0.7)' : 'rgba(130, 180, 160, 0.35)';
+          const blocked = isPathBlockedByKnot(bel.x, bel.y, fg.x, fg.y);
+          ctx.strokeStyle = blocked
+            ? 'rgba(200, 90, 70, 0.45)'
+            : (bel.puffAnim > 0.1 ? 'rgba(245, 145, 75, 0.7)' : 'rgba(130, 180, 160, 0.35)');
           ctx.beginPath();
           ctx.moveTo(bel.x, bel.y);
           ctx.lineTo(fg.x, fg.y);
@@ -751,6 +780,9 @@
       });
     });
     ctx.restore();
+
+    // Draw Overgrowing Branch Knots
+    knots.forEach(kn => drawKnot(kn));
 
     // Draw Forge Stations
     forges.forEach(fg => drawForge(fg));
@@ -1067,6 +1099,36 @@
       ctx.arc(cl.x, cl.y, cl.r, 0, Math.PI * 2);
       ctx.fill();
     });
+
+    ctx.restore();
+  }
+
+  function drawKnot(kn) {
+    ctx.save();
+    ctx.translate(kn.x, kn.y);
+
+    // Gnarled wooden knot base
+    ctx.fillStyle = '#5e4330';
+    ctx.strokeStyle = '#3b281b';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, kn.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Twisted wood grain rings
+    ctx.strokeStyle = 'rgba(140, 102, 72, 0.65)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(-kn.r * 0.15, 0, kn.r * 0.55, 0.3, Math.PI * 1.6);
+    ctx.stroke();
+
+    // Overgrowing moss/vine tendrils
+    ctx.fillStyle = '#5c7a5b';
+    ctx.beginPath();
+    ctx.arc(-kn.r * 0.45, -kn.r * 0.45, kn.r * 0.36, 0, Math.PI * 2);
+    ctx.arc(kn.r * 0.42, kn.r * 0.38, kn.r * 0.3, 0, Math.PI * 2);
+    ctx.fill();
 
     ctx.restore();
   }
