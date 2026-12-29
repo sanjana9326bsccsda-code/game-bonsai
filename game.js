@@ -124,7 +124,8 @@
       x: 0, y: 0,
       angle: bel.angle, // degrees
       r: 24,
-      puffAnim: 0
+      puffAnim: 0,
+      bladderSquish: 0
     }));
     rocks = lvl.rocks.map(rk => ({
       nx: rk.x, ny: rk.y, nr: rk.r,
@@ -223,6 +224,7 @@
     });
     bellows.forEach(b => {
       b.puffAnim = 1.0;
+      b.bladderSquish = 1.0;
     });
   }
 
@@ -235,9 +237,46 @@
     };
   }
 
+  function compressBladder(bel) {
+    bel.bladderSquish = 1.0;
+    bel.puffAnim = 1.0;
+    ZenAudio.playPuff();
+    moves++;
+    hudMoves.textContent = moves;
+
+    // Spawn a burst of wind particles from the connected bellows nozzle
+    const rad = (bel.angle * Math.PI) / 180;
+    for (let i = 0; i < 12; i++) {
+      const spread = (Math.random() - 0.5) * 0.36;
+      const speed = 260 + Math.random() * 140;
+      particles.push({
+        x: bel.x + Math.cos(rad) * (bel.r * 0.9),
+        y: bel.y + Math.sin(rad) * (bel.r * 0.9),
+        vx: Math.cos(rad + spread) * speed,
+        vy: Math.sin(rad + spread) * speed,
+        life: 0,
+        maxLife: 0.7,
+        size: 3.6,
+        color: 'rgba(116, 196, 168, 0.7)'
+      });
+    }
+  }
+
   canvas.addEventListener('pointerdown', e => {
     if (state === 'won') return;
     const pos = getPointerPos(e);
+    // Check if player clicked an air bladder bulb first
+    for (let i = bellows.length - 1; i >= 0; i--) {
+      const bel = bellows[i];
+      const rad = (bel.angle * Math.PI) / 180;
+      const bx = bel.x - Math.cos(rad) * (bel.r * 1.45);
+      const by = bel.y - Math.sin(rad) * (bel.r * 1.45);
+      if (Math.hypot(pos.x - bx, pos.y - by) <= bel.r * 0.75) {
+        selectedBellowsIdx = i;
+        compressBladder(bel);
+        return;
+      }
+    }
     // Find topmost bellows under pointer
     for (let i = bellows.length - 1; i >= 0; i--) {
       const bel = bellows[i];
@@ -293,6 +332,7 @@
     // Spawn ambient wind particles from bellows
     bellows.forEach(bel => {
       if (bel.puffAnim > 0) bel.puffAnim = Math.max(0, bel.puffAnim - dt * 2.5);
+      if (bel.bladderSquish > 0) bel.bladderSquish = Math.max(0, bel.bladderSquish - dt * 2.8);
       const rate = state === 'blowing' ? 0.55 : 0.14;
       if (Math.random() < rate) {
         const rad = (bel.angle * Math.PI) / 180;
@@ -961,6 +1001,32 @@
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
+    ctx.restore();
+
+    // Connected Air Tube & Compressible Air Bladder (behind bellows)
+    const squish = 1 - bel.bladderSquish * 0.35;
+    ctx.strokeStyle = bel.bladderSquish > 0.1 ? '#74c4a8' : '#7a6855';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-bel.r * 0.6, 0);
+    ctx.lineTo(-bel.r * 1.15, 0);
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(-bel.r * 1.45, 0);
+    ctx.scale(squish, 1 + (1 - squish) * 0.4);
+    ctx.fillStyle = bel.bladderSquish > 0.1 ? '#d89b6c' : '#c48456';
+    ctx.strokeStyle = '#6b4026';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, bel.r * 0.48, bel.r * 0.42, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Bladder highlight
+    ctx.fillStyle = 'rgba(255, 248, 235, 0.35)';
+    ctx.beginPath();
+    ctx.ellipse(-bel.r * 0.12, -bel.r * 0.12, bel.r * 0.18, bel.r * 0.1, -0.3, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
 
     // Squeeze animation
