@@ -29,6 +29,36 @@ const LEVELS = [
   },
   {
     id: 2,
+    name: "Three Hearths",
+    maxMoves: 9,
+    hint: "Medium: 9 moves! Route airflow around the branch knots to warm the three connected hearths & guide the seed.",
+    bonsai: { x: 0.16, y: 0.85, scale: 0.95 },
+    seeds: [
+      { x: 0.18, y: 0.28 }
+    ],
+    basins: [
+      { x: 0.84, y: 0.76, r: 0.052 }
+    ],
+    bellows: [
+      { x: 0.30, y: 0.56, angle: 0 },
+      { x: 0.54, y: 0.44, angle: 45 },
+      { x: 0.68, y: 0.64, angle: 0 }
+    ],
+    forges: [
+      { x: 0.42, y: 0.68 },
+      { x: 0.56, y: 0.28 },
+      { x: 0.76, y: 0.48 }
+    ],
+    knots: [
+      { x: 0.44, y: 0.46, r: 0.045 },
+      { x: 0.66, y: 0.44, r: 0.045 }
+    ],
+    rocks: [],
+    chimes: [],
+    gates: []
+  },
+  {
+    id: 3,
     name: "First Breeze",
     hint: "Drag the bellows under the blossom, tap to aim right, then press Puff!",
     bonsai: { x: 0.22, y: 0.84, scale: 1.0 },
@@ -49,7 +79,7 @@ const LEVELS = [
     gates: []
   },
   {
-    id: 3,
+    id: 4,
     name: "Twin Gusts",
     hint: "Chain two bellows together to carry the seed over the mossy boulder.",
     bonsai: { x: 0.18, y: 0.85, scale: 0.95 },
@@ -76,7 +106,7 @@ const LEVELS = [
     gates: []
   },
   {
-    id: 4,
+    id: 5,
     name: "Brass Chime",
     hint: "Ring the brass wind chime to open the bamboo gate!",
     bonsai: { x: 0.20, y: 0.85, scale: 0.95 },
@@ -105,7 +135,7 @@ const LEVELS = [
     ]
   },
   {
-    id: 5,
+    id: 6,
     name: "Stone Ricochet",
     hint: "Seeds bounce gently off garden stones. Use them to your advantage!",
     bonsai: { x: 0.16, y: 0.86, scale: 0.9 },
@@ -130,7 +160,7 @@ const LEVELS = [
     gates: []
   },
   {
-    id: 6,
+    id: 7,
     name: "Twin Blossoms",
     hint: "Guide both blossom seeds into the two offering basins.",
     bonsai: { x: 0.50, y: 0.88, scale: 1.0 },
@@ -155,7 +185,7 @@ const LEVELS = [
     gates: []
   },
   {
-    id: 7,
+    id: 8,
     name: "Master's Courtyard",
     hint: "Combine chimes, gates, and wind streams to achieve serenity.",
     bonsai: { x: 0.18, y: 0.86, scale: 0.92 },
