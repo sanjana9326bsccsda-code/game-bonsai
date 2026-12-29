@@ -55,6 +55,7 @@
   let seeds = [];
   let basins = [];
   let bellows = [];
+  let forges = [];
   let rocks = [];
   let chimes = [];
   let gates = [];
@@ -127,6 +128,12 @@
       puffAnim: 0,
       bladderSquish: 0
     }));
+    forges = (lvl.forges || []).map(fg => ({
+      nx: fg.x, ny: fg.y,
+      x: 0, y: 0,
+      r: 22,
+      heat: 0.25
+    }));
     rocks = lvl.rocks.map(rk => ({
       nx: rk.x, ny: rk.y, nr: rk.r,
       x: 0, y: 0, r: 0
@@ -171,6 +178,11 @@
       bel.x = bel.nx * width;
       bel.y = bel.ny * height;
       bel.r = Math.max(22, m * 0.055);
+    });
+    forges.forEach(fg => {
+      fg.x = fg.nx * width;
+      fg.y = fg.ny * height;
+      fg.r = Math.max(20, m * 0.048);
     });
     rocks.forEach(rk => {
       rk.x = rk.nx * width;
@@ -260,6 +272,34 @@
         color: 'rgba(116, 196, 168, 0.7)'
       });
     }
+
+    // Transfer compressed air across bellows array & towards nearby forge stations
+    const transferRange = minDim() * 0.42;
+    bellows.forEach(other => {
+      if (other === bel) return;
+      if (Math.hypot(other.x - bel.x, other.y - bel.y) <= transferRange) {
+        other.puffAnim = Math.max(other.puffAnim, 0.7);
+      }
+    });
+    forges.forEach(fg => {
+      if (Math.hypot(fg.x - bel.x, fg.y - bel.y) <= transferRange) {
+        fg.heat = Math.min(1.0, fg.heat + 0.45);
+        temperature = Math.min(32, temperature + 1);
+        hudTemp.textContent = `${temperature}°C`;
+        for (let i = 0; i < 8; i++) {
+          particles.push({
+            x: fg.x + (Math.random() - 0.5) * fg.r,
+            y: fg.y - fg.r * 0.2,
+            vx: (Math.random() - 0.5) * 50,
+            vy: -70 - Math.random() * 70,
+            life: 0,
+            maxLife: 0.65,
+            size: 2.8,
+            color: 'rgba(245, 130, 65, 0.85)'
+          });
+        }
+      }
+    });
   }
 
   canvas.addEventListener('pointerdown', e => {
@@ -359,6 +399,11 @@
       p.life += dt;
       if (p.life >= p.maxLife) particles.splice(i, 1);
     }
+
+    // Update forge heat
+    forges.forEach(fg => {
+      if (fg.heat > 0.25) fg.heat = Math.max(0.25, fg.heat - dt * 0.18);
+    });
 
     // Update chimes & gates
     chimes.forEach(ch => {
@@ -632,6 +677,27 @@
       ctx.fill();
     });
     ctx.globalAlpha = 1;
+
+    // Draw air-transfer links between bellows arrays and nearby forge stations
+    const transferRange = minDim() * 0.42;
+    ctx.save();
+    ctx.setLineDash([6, 6]);
+    ctx.lineWidth = 1.6;
+    bellows.forEach(bel => {
+      forges.forEach(fg => {
+        if (Math.hypot(fg.x - bel.x, fg.y - bel.y) <= transferRange) {
+          ctx.strokeStyle = bel.puffAnim > 0.1 ? 'rgba(245, 145, 75, 0.7)' : 'rgba(130, 180, 160, 0.35)';
+          ctx.beginPath();
+          ctx.moveTo(bel.x, bel.y);
+          ctx.lineTo(fg.x, fg.y);
+          ctx.stroke();
+        }
+      });
+    });
+    ctx.restore();
+
+    // Draw Forge Stations
+    forges.forEach(fg => drawForge(fg));
 
     // Draw Bellows
     bellows.forEach((bel, idx) => {
@@ -945,6 +1011,34 @@
       ctx.arc(cl.x, cl.y, cl.r, 0, Math.PI * 2);
       ctx.fill();
     });
+
+    ctx.restore();
+  }
+
+  function drawForge(fg) {
+    ctx.save();
+    ctx.translate(fg.x, fg.y);
+
+    // Heat glow aura
+    ctx.beginPath();
+    ctx.arc(0, 0, fg.r * (1.2 + fg.heat * 0.5), 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(245, 120, 55, ${0.15 + fg.heat * 0.28})`;
+    ctx.fill();
+
+    // Stone & iron hearth base
+    ctx.fillStyle = '#524f4a';
+    ctx.strokeStyle = '#33312e';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-fg.r * 0.85, -fg.r * 0.35, fg.r * 1.7, fg.r * 0.9, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    // Glowing embers
+    ctx.fillStyle = `rgba(255, ${Math.floor(110 + fg.heat * 100)}, 40, ${0.7 + fg.heat * 0.3})`;
+    ctx.beginPath();
+    ctx.ellipse(0, -fg.r * 0.3, fg.r * 0.58, fg.r * 0.22, 0, 0, Math.PI * 2);
+    ctx.fill();
 
     ctx.restore();
   }

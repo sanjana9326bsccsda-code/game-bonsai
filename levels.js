@@ -16,6 +16,9 @@ const LEVELS = [
     bellows: [
       { x: 0.45, y: 0.62, angle: 0 }
     ],
+    forges: [
+      { x: 0.62, y: 0.68 }
+    ],
     rocks: [],
     chimes: [],
     gates: []
@@ -34,6 +37,9 @@ const LEVELS = [
     bellows: [
       { x: 0.32, y: 0.65, angle: 0 },
       { x: 0.58, y: 0.60, angle: 315 }
+    ],
+    forges: [
+      { x: 0.72, y: 0.56 }
     ],
     rocks: [
       { x: 0.50, y: 0.40, r: 0.075 }
@@ -55,6 +61,9 @@ const LEVELS = [
     bellows: [
       { x: 0.34, y: 0.54, angle: 0 },
       { x: 0.56, y: 0.30, angle: 45 }
+    ],
+    forges: [
+      { x: 0.72, y: 0.38 }
     ],
     rocks: [],
     chimes: [
