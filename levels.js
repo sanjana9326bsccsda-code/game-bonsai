@@ -190,11 +190,11 @@ const LEVELS = [
   {
     id: 8,
     name: "Master's Courtyard",
-    maxMoves: 12,
-    targetTemp: 42,
-    holdDuration: 1.5,
+    maxMoves: 9,
+    targetTemp: 48,
+    holdDuration: 2.0,
     requireAllHearths: true,
-    hint: "Final Challenge (12 moves): Navigate 4 branch knots to link bellows networks, warm all 4 hearths to 42°C & capture both seeds!",
+    hint: "Final Challenge (9 moves): Link bellows networks around 5 branch knots to keep all 4 hearths at 48°C for 2s!",
     bonsai: { x: 0.16, y: 0.86, scale: 0.92 },
     seeds: [
       { x: 0.18, y: 0.26 },
@@ -220,7 +220,8 @@ const LEVELS = [
       { x: 0.44, y: 0.54, r: 0.045 },
       { x: 0.56, y: 0.44, r: 0.042 },
       { x: 0.64, y: 0.62, r: 0.045 },
-      { x: 0.70, y: 0.46, r: 0.042 }
+      { x: 0.70, y: 0.46, r: 0.042 },
+      { x: 0.52, y: 0.72, r: 0.040 }
     ],
     rocks: [
       { x: 0.36, y: 0.80, r: 0.055 }
