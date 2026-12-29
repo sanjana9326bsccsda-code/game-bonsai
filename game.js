@@ -1419,7 +1419,7 @@
       const tile = document.createElement('button');
       tile.className = 'level-tile' + (idx === currentLevelIdx ? ' active' : '');
       const done = completedLevels.has(lvl.id);
-      const locked = idx > 0 && !completedLevels.has(LEVELS[0].id);
+      const locked = idx > 0 && !completedLevels.has(LEVELS[idx - 1].id);
       tile.innerHTML = `<span class="num">${lvl.id}</span><span class="status">${locked ? '🔒 Locked' : (done ? '🌸 Done' : lvl.name)}</span>`;
       if (!locked) {
         tile.addEventListener('click', () => {
