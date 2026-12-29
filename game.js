@@ -580,6 +580,12 @@
           s.captured = true;
           b.filled = true;
           b.pulse = 1.0;
+          // Move refund only on exact target match (center of basin)
+          if (dist < b.r * 0.38) {
+            movesLeft++;
+            hudMoves.textContent = movesLeft;
+            topInstruction.innerHTML = '🌸 <strong>Exact Target Match!</strong> +1 Move Refunded!';
+          }
           ZenAudio.playChime(4);
           checkWin();
         }
