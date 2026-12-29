@@ -9,6 +9,8 @@
   const topInstruction = document.getElementById('top-instruction');
   const hudMoves = document.getElementById('hud-moves');
   const hudTemp = document.getElementById('hud-temp');
+  const hudHearthsTemps = document.getElementById('hud-hearths-temps');
+  const hudProgressBar = document.getElementById('hud-progress-bar');
   const btnPuff = document.getElementById('btn-puff');
   const btnPuffLabel = document.getElementById('btn-puff-label');
   const btnReset = document.getElementById('btn-reset');
@@ -533,6 +535,17 @@
         tempHoldTimer = Math.max(0, tempHoldTimer - dt * 0.5);
       }
     }
+
+    // Update status strip: hearths temperatures & progress bar
+    if (forges.length > 0) {
+      hudHearthsTemps.textContent = forges.map((fg, i) => `H${i + 1}: ${Math.round(fg.temp)}°C`).join(' · ');
+    } else {
+      hudHearthsTemps.textContent = 'Hearths: None';
+    }
+    const seedPct = seeds.length ? seeds.filter(s => s.captured).length / seeds.length : 1;
+    const tempPct = lvl.targetTemp && lvl.holdDuration ? Math.min(1, tempHoldTimer / lvl.holdDuration) : 1;
+    const totalPct = Math.round(((seedPct + tempPct) / 2) * 100);
+    hudProgressBar.style.width = `${totalPct}%`;
 
     // Update chimes & gates
     chimes.forEach(ch => {

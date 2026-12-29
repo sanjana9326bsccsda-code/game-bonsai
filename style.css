@@ -98,6 +98,45 @@ html, body {
   color: var(--sage-dark);
 }
 
+/* Status Strip: Hearth Temperatures & Progress Bar */
+.status-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.hearths-temps {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.progress-wrap {
+  flex: 1;
+  max-width: 240px;
+  height: 8px;
+  background: var(--bg-paper);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--sage), var(--terracotta));
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
 .level-badge {
   display: flex;
   flex-direction: column;
