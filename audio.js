@@ -2,6 +2,8 @@
 const ZenAudio = (() => {
   let ctx = null;
   let enabled = true;
+  let musicTimer = null;
+  let musicPlaying = false;
 
   function ensureCtx() {
     if (!enabled) return null;
@@ -17,6 +19,11 @@ const ZenAudio = (() => {
 
   function setEnabled(val) {
     enabled = val;
+    if (!enabled) {
+      stopMusic();
+    } else {
+      startMusic();
+    }
   }
 
   function isEnabled() {
@@ -122,10 +129,67 @@ const ZenAudio = (() => {
     });
   }
 
+  // Relaxing procedural zen background music (soft pentatonic notes)
+  function startMusic() {
+    if (!enabled || musicPlaying) return;
+    const c = ensureCtx();
+    if (!c) return;
+    musicPlaying = true;
+    const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+
+    function scheduleNote() {
+      if (!enabled || !musicPlaying) return;
+      const now = c.currentTime;
+      const freq = scale[Math.floor(Math.random() * scale.length)];
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.045, now + 0.6);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 2.8);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 2.9);
+      musicTimer = setTimeout(scheduleNote, 1800 + Math.random() * 1400);
+    }
+    scheduleNote();
+  }
+
+  function stopMusic() {
+    musicPlaying = false;
+    if (musicTimer) {
+      clearTimeout(musicTimer);
+      musicTimer = null;
+    }
+  }
+
+  // Soft air compression sound when squeezing an air bladder
+  function playCompress() {
+    const c = ensureCtx();
+    if (!c) return;
+    const now = c.currentTime;
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(140, now);
+    osc.frequency.exponentialRampToValueAtTime(65, now + 0.14);
+    gain.gain.setValueAtTime(0.16, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+    osc.connect(gain);
+    gain.connect(c.destination);
+    osc.start(now);
+    osc.stop(now + 0.16);
+  }
+
   return {
     setEnabled,
     isEnabled,
+    startMusic,
+    stopMusic,
     playClick,
+    playCompress,
     playPuff,
     playChime,
     playBounce,
